@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hébergement d'Images - 4humens</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .preview-image {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .url-container {
+            background: #f8f9ff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .url-text {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn.copied {
+            background: #48bb78;
+        }
+
+        .upload-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+        }
+
+        .status.loading {
+            background: #bee3f8;
+            color: #2c5282;
+            display: block;
+        }
+
+        .history {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .history-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-name {
+            color: #333;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .new-upload-btn {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .new-upload-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 Hébergement d'Images</h1>
+        <p class="subtitle">Uploadez vos images et obtenez un lien permanent</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">☁️</div>
+            <div class="upload-text">Glissez vos images ici</div>
+            <div class="upload-hint">ou cliquez pour sélectionner (JPG, PNG, GIF, WebP)</div>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*" multiple>
+
+        <div class="preview-container" id="previewContainer">
+            <img id="previewImage" class="preview-image" alt="Preview">
+            <div class="url-container">
+                <div class="url-text" id="urlText">Cliquez sur "Uploader" pour obtenir le lien</div>
+                <button class="copy-btn" id="copyBtn" style="display: none;">Copier</button>
+            </div>
+            <button class="upload-btn" id="uploadBtn">Uploader l'image</button>
+            <button class="new-upload-btn" id="newUploadBtn" style="display: none;">Uploader une autre image</button>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="history" id="historySection" style="display: none;">
+            <div class="history-title">📋 Images récentes</div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const urlText = document.getElementById('urlText');
+        const copyBtn = document.getElementById('copyBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const newUploadBtn = document.getElementById('newUploadBtn');
+        const status = document.getElementById('status');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+
+        let selectedFile = null;
+        let uploadHistory = JSON.parse(localStorage.getItem('uploadHistory') || '[]');
+
+        // Configuration GitHub - À REMPLACER
+        const GITHUB_CONFIG = {
+            owner: 'VOTRE_USERNAME',
+            repo: 'VOTRE_REPO',
+            token: 'VOTRE_TOKEN',
+            branch: 'main'
+        };
+
+        // Afficher l'historique au chargement
+        updateHistory();
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFileSelect(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFileSelect(e.target.files[0]);
+        });
+
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                showStatus('error', 'Veuillez sélectionner une image valide');
+                return;
+            }
+
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+                uploadArea.style.display = 'none';
+                urlText.textContent = 'Cliquez sur "Uploader" pour obtenir le lien';
+                copyBtn.style.display = 'none';
+                uploadBtn.style.display = 'block';
+                newUploadBtn.style.display = 'none';
+                status.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        uploadBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            // Vérifier la configuration
+            if (GITHUB_CONFIG.token === 'VOTRE_TOKEN') {
+                showStatus('error', 'Configuration GitHub manquante. Consultez le README.');
+                return;
+            }
+
+            uploadBtn.disabled = true;
+            showStatus('loading', 'Upload en cours...');
+
+            try {
+                const timestamp = Date.now();
+                const fileName = `${timestamp}_${selectedFile.name}`;
+                const reader = new FileReader();
+
+                reader.onload = async (e) => {
+                    const content = e.target.result.split(',')[1];
+
+                    const response = await fetch(
+                        `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/images/${fileName}`,
+                        {
+                            method: 'PUT',
+                            headers: {
+                                'Authorization': `token ${GITHUB_CONFIG.token}`,
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                message: `Upload: ${fileName}`,
+                                content: content,
+                                branch: GITHUB_CONFIG.branch
+                            })
+                        }
+                    );
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const imageUrl = `https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/images/${fileName}`;
+
+                        urlText.textContent = imageUrl;
+                        copyBtn.style.display = 'block';
+                        uploadBtn.style.display = 'none';
+                        newUploadBtn.style.display = 'block';
+                        showStatus('success', '✓ Image uploadée avec succès !');
+
+                        // Ajouter à l'historique
+                        addToHistory(fileName, imageUrl);
+                    } else {
+                        throw new Error('Erreur lors de l\'upload');
+                    }
+                };
+
+                reader.readAsDataURL(selectedFile);
+            } catch (error) {
+                showStatus('error', 'Erreur: ' + error.message);
+                uploadBtn.disabled = false;
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(urlText.textContent);
+            copyBtn.textContent = '✓ Copié !';
+            copyBtn.classList.add('copied');
+            setTimeout(() => {
+                copyBtn.textContent = 'Copier';
+                copyBtn.classList.remove('copied');
+            }, 2000);
+        });
+
+        newUploadBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            previewContainer.style.display = 'none';
+            uploadArea.style.display = 'block';
+            status.style.display = 'none';
+            uploadBtn.disabled = false;
+        });
+
+        function showStatus(type, message) {
+            status.className = `status ${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+        }
+
+        function addToHistory(fileName, url) {
+            uploadHistory.unshift({ fileName, url, date: new Date().toISOString() });
+            if (uploadHistory.length > 10) uploadHistory.pop();
+            localStorage.setItem('uploadHistory', JSON.stringify(uploadHistory));
+            updateHistory();
+        }
+
+        function updateHistory() {
+            if (uploadHistory.length === 0) return;
+
+            historySection.style.display = 'block';
+            historyList.innerHTML = uploadHistory.map(item => `
+                <div class="history-item">
+                    <span class="history-name">${item.fileName}</span>
+                    <button class="copy-btn" onclick="copyToClipboard('${item.url}', this)">Copier</button>
+                </div>
+            `).join('');
+        }
+
+        function copyToClipboard(url, btn) {
+            navigator.clipboard.writeText(url);
+            btn.textContent = '✓ Copié !';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = 'Copier';
+                btn.classList.remove('copied');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
